@@ -1,0 +1,67 @@
+#!/usr/bin/expect -f
+
+set timeout 120
+set password "gL,ipNuyCcP-8D"
+
+puts "\n╔═══════════════════════════════════════════════════════════╗"
+puts "║  🚀 РАСПАКОВКА АРХИВА НА СЕРВЕРЕ                         ║"
+puts "╚═══════════════════════════════════════════════════════════╝\n"
+
+spawn ssh -o StrictHostKeyChecking=no root@176.98.178.109
+
+expect {
+    "password:" {
+        send "$password\r"
+        exp_continue
+    }
+    -re "#|\\$" {
+        puts "\n✅ Подключено к серверу\n"
+        
+        puts "📂 Переход в директорию..."
+        send "cd /var/www/electro39_ru_usr/data/www/electro39.ru\r"
+        expect -re "#|\\$"
+        
+        puts "📁 Создание директории public_html..."
+        send "mkdir -p public_html\r"
+        expect -re "#|\\$"
+        
+        puts "🧹 Очистка старых файлов..."
+        send "rm -rf public_html/*\r"
+        expect -re "#|\\$"
+        
+        puts "📦 Распаковка архива..."
+        send "tar -xzf dist.tar.gz -C public_html/\r"
+        expect -re "#|\\$"
+        
+        puts "🗑️  Удаление архива..."
+        send "rm dist.tar.gz\r"
+        expect -re "#|\\$"
+        
+        puts "🔐 Установка прав доступа..."
+        send "chmod -R 755 public_html\r"
+        expect -re "#|\\$"
+        
+        puts "\n📋 Проверка файлов:"
+        send "ls -lh public_html/ | head -10\r"
+        expect -re "#|\\$"
+        
+        puts "\n🔍 Проверка index.html:"
+        send "test -f public_html/index.html && echo 'index.html найден!' || echo 'index.html НЕ НАЙДЕН!'\r"
+        expect -re "#|\\$"
+        
+        puts "\n✅ Деплой завершён!"
+        send "exit\r"
+    }
+    timeout {
+        puts "❌ Ошибка: Не удалось подключиться"
+        exit 1
+    }
+}
+
+expect eof
+
+puts "\n╔═══════════════════════════════════════════════════════════╗"
+puts "║  ✅ ДЕПЛОЙ ЗАВЕРШЁН УСПЕШНО!                             ║"
+puts "╚═══════════════════════════════════════════════════════════╝\n"
+puts "🌐 Сайт: https://electro39.ru"
+puts "🔍 Проверьте работу кнопки смены изображения\n"

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Page Creation Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .test-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .output {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .log-success {
+            color: #28a745;
+            background: #d4edda;
+        }
+
+        .log-error {
+            color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .log-info {
+            color: #17a2b8;
+        }
+
+        .log-warning {
+            color: #ffc107;
+            background: #fff3cd;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #28a745;
+        }
+
+        .status-fail {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #ffc107;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .info-card p {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 SEO Page Creation Test</h1>
+            <p class="subtitle">Тестирование функционала создания SEO страниц</p>
+        </div>
+
+        <div class="test-section">
+            <h2>⚙️ Configuration</h2>
+            <div class="input-group">
+                <label for="apiUrl">API URL:</label>
+                <input type="text" id="apiUrl" value="http://localhost:3002/api" placeholder="http://localhost:3002/api">
+            </div>
+
+            <button class="button" onclick="testConnection()" id="testConnectionBtn">
+                🔌 Test Connection
+            </button>
+
+            <button class="button" onclick="createTestPage()" id="createPageBtn">
+                📝 Create Test SEO Page
+            </button>
+
+            <button class="button" onclick="fetchAllPages()" id="fetchPagesBtn">
+                📋 Fetch All Pages
+            </button>
+
+            <button class="button" onclick="clearOutput()">
+                🗑️ Clear Output
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 Test Results</h2>
+            <div class="grid">
+                <div class="info-card">
+                    <h3>Connection Status</h3>
+                    <p id="connectionStatus">
+                        <span class="status-badge status-pending">Not Tested</span>
+                    </p>
+                </div>
+                <div class="info-card">
+                    <h3>Pages Created</h3>
+                    <p id="pagesCreated">0</p>
+                </div>
+                <div class="info-card">
+                    <h3>Total Pages</h3>
+                    <p id="totalPages">-</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>📝 Console Output</h2>
+            <div class="output" id="output"></div>
+        </div>
+    </div>
+
+    <script>
+        const PAYLOAD_API_URL = () => document.getElementById('apiUrl').value;
+        let pagesCreatedCount = 0;
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            output.appendChild(entry);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+            log('Output cleared', 'info');
+        }
+
+        function setButtonLoading(btnId, loading) {
+            const btn = document.getElementById(btnId);
+            if (loading) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner"></span> Loading...';
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = btn.getAttribute('data-original-text') || btn.textContent;
+            }
+        }
+
+        async function testConnection() {
+            log('🔌 Testing connection to Payload CMS...', 'info');
+            setButtonLoading('testConnectionBtn', true);
+
+            try {
+                const response = await fetch(`${PAYLOAD_API_URL()}/seo-pages?limit=1`);
+                
+                if (response.ok) {
+                    log('✅ Connection successful!', 'success');
+                    document.getElementById('connectionStatus').innerHTML = '<span class="status-badge status-success">Connected</span>';
+                    const data = await response.json();
+                    document.getElementById('totalPages').textContent = data.totalDocs || 0;
+                } else {
+                    log(`❌ Connection failed: ${response.status} ${response.statusText}`, 'error');
+                    document.getElementById('connectionStatus').innerHTML = '<span class="status-badge status-fail">Failed</span>';
+                }
+            } catch (error) {
+                log(`❌ Connection error: ${error.message}`, 'error');
+                log('💡 Make sure Payload CMS is running on the specified URL', 'warning');
+                document.getElementById('connectionStatus').innerHTML = '<span class="status-badge status-fail">Error</span>';
+            } finally {
+                setButtonLoading('testConnectionBtn', false);
+            }
+        }
+
+        async function createTestPage() {
+            log('📝 Creating test SEO page...', 'info');
+            setButtonLoading('createPageBtn', true);
+
+            const testPage = {
+                title: `Тестовая страница ${Date.now()}`,
+                slug: `test-page-${Date.now()}`,
+                metaTitle: 'Тестовая SEO страница | Balt-Set',
+                metaDescription: 'Это тестовая страница для проверки функционала создания SEO страниц',
+                keywords: 'тест, seo, страница',
+                h1: 'Тестовая SEO страница',
+                content: JSON.stringify({
+                    root: {
+                        type: 'root',
+                        children: [
+                            {
+                                type: 'heading',
+                                tag: 'h2',
+                                children: [{ text: 'Заголовок второго уровня' }]
+                            },
+                            {
+                                type: 'paragraph',
+                                children: [
+                                    { text: 'Это тестовый контент страницы. ' },
+                                    { text: 'Жирный текст', bold: true },
+                                    { text: ' и ' },
+                                    { text: 'курсивный текст', italic: true }
+                                ]
+                            }
+                        ]
+                    }
+                }),
+                status: 'published'
+            };
+
+            try {
+                log(`Creating page: ${testPage.title}`, 'info');
+                log(`Slug: ${testPage.slug}`, 'info');
+
+                const response = await fetch(`${PAYLOAD_API_URL()}/seo-pages`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testPage)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log('✅ SUCCESS! Page created successfully!', 'success');
+                    log(`ID: ${data.doc?.id || data.id}`, 'success');
+                    log(`Title: ${data.doc?.title || data.title}`, 'success');
+                    log(`URL: /seo/${testPage.slug}`, 'success');
+                    
+                    pagesCreatedCount++;
+                    document.getElementById('pagesCreated').textContent = pagesCreatedCount;
+                    
+                    // Update total pages
+                    fetchAllPages(true);
+                } else {
+                    log('❌ Failed to create page', 'error');
+                    log(`Status: ${response.status}`, 'error');
+                    log(`Error: ${JSON.stringify(data, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                log('💡 Check if Payload CMS is running', 'warning');
+            } finally {
+                setButtonLoading('createPageBtn', false);
+            }
+        }
+
+        async function fetchAllPages(silent = false) {
+            if (!silent) log('📋 Fetching all SEO pages...', 'info');
+            if (!silent) setButtonLoading('fetchPagesBtn', true);
+
+            try {
+                const response = await fetch(`${PAYLOAD_API_URL()}/seo-pages?limit=100&sort=-createdAt`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const totalDocs = data.totalDocs || data.docs?.length || 0;
+                    
+                    if (!silent) {
+                        log(`✅ Found ${totalDocs} pages`, 'success');
+                        
+                        if (data.docs && data.docs.length > 0) {
+                            log('Recent pages:', 'info');
+                            data.docs.slice(0, 5).forEach((page, index) => {
+                                log(`${index + 1}. ${page.title} (${page.slug}) - ${page.status}`, 'info');
+                            });
+                        }
+                    }
+                    
+                    document.getElementById('totalPages').textContent = totalDocs;
+                } else {
+                    if (!silent) log('❌ Failed to fetch pages', 'error');
+                }
+            } catch (error) {
+                if (!silent) log(`❌ Error: ${error.message}`, 'error');
+            } finally {
+                if (!silent) setButtonLoading('fetchPagesBtn', false);
+            }
+        }
+
+        // Auto-test connection on load
+        window.addEventListener('load', () => {
+            log('🚀 Test page loaded', 'info');
+            log('Click "Test Connection" to verify Payload CMS is running', 'info');
+        });
+    </script>
+</body>
+</html>

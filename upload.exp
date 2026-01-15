@@ -1,0 +1,41 @@
+#!/usr/bin/expect -f
+
+set timeout 120
+set password "gL,ipNuyCcP-8D"
+
+# Upload archive
+spawn scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null dist.tar.gz electro39_ru_usr@176.98.178.109:/var/www/electro39_ru_usr/data/www/electro39.ru/
+expect {
+    "password:" {
+        send "$password\r"
+        exp_continue
+    }
+    "100%" {
+        puts "\n✅ Архив загружен успешно!"
+    }
+    timeout {
+        puts "\n❌ Timeout при загрузке"
+        exit 1
+    }
+    eof
+}
+
+# Extract on server
+puts "\n📂 Распаковываем на сервере..."
+spawn ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null electro39_ru_usr@176.98.178.109 "cd /var/www/electro39_ru_usr/data/www/electro39.ru && tar -xzf dist.tar.gz && rm dist.tar.gz && echo 'DONE'"
+expect {
+    "password:" {
+        send "$password\r"
+        exp_continue
+    }
+    "DONE" {
+        puts "\n✅ Деплой завершен успешно!"
+    }
+    timeout {
+        puts "\n❌ Timeout при распаковке"
+        exit 1
+    }
+    eof
+}
+
+puts "\n🎉 Проверьте сайт: http://electro39.ru"

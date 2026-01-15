@@ -1,0 +1,69 @@
+#!/usr/bin/expect -f
+
+set timeout 60
+set password "4Tnndd4d7"
+set user "ci87380"
+set host "vh412.timeweb.ru"
+
+# Upload the archive
+spawn scp app-deploy.tar.gz ${user}@${host}:~/
+
+expect {
+    "Are you sure you want to continue connecting" {
+        send "yes\r"
+        exp_continue
+    }
+    "password:" {
+        send "${password}\r"
+    }
+}
+
+expect eof
+
+# Now SSH to extract files
+spawn ssh ${user}@${host}
+
+expect {
+    "Are you sure you want to continue connecting" {
+        send "yes\r"
+        exp_continue
+    }
+    "password:" {
+        send "${password}\r"
+    }
+}
+
+expect "$ "
+
+# Create directory structure
+send "mkdir -p /home/c/ci87380/baltset.ru/public_html/app\r"
+expect "$ "
+
+# Backup existing files if they exist
+send "if \[ -d \"/home/c/ci87380/baltset.ru/public_html/app\" \] && \[ \"\$(ls -A /home/c/ci87380/baltset.ru/public_html/app)\" \]; then BACKUP_DIR=\"/home/c/ci87380/backups/app_\$(date +%Y%m%d_%H%M%S)\"; mkdir -p \"\$BACKUP_DIR\"; cp -r /home/c/ci87380/baltset.ru/public_html/app/* \"\$BACKUP_DIR/\" 2>/dev/null || true; echo \"Backup created at: \$BACKUP_DIR\"; fi\r"
+expect "$ "
+
+# Navigate to app directory
+send "cd /home/c/ci87380/baltset.ru/public_html/app\r"
+expect "$ "
+
+# Extract files
+send "tar -xzf ~/app-deploy.tar.gz\r"
+expect "$ "
+
+# Remove archive
+send "rm ~/app-deploy.tar.gz\r"
+expect "$ "
+
+# Set permissions
+send "find . -type d -exec chmod 755 {} \\;\r"
+expect "$ "
+send "find . -type f -exec chmod 644 {} \\;\r"
+expect "$ "
+
+# List files to verify
+send "ls -la\r"
+expect "$ "
+
+send "exit\r"
+expect eof

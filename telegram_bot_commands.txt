@@ -1,0 +1,36 @@
+📋 КОМАНДЫ ДЛЯ @BotFather
+
+1. Откройте @BotFather в Telegram
+2. Отправьте: /mybots
+3. Выберите бота: @baltset_bot
+4. Настройте Menu Button:
+   Bot Settings → Menu Button → Configure menu button
+   URL: https://electro39.ru
+
+5. Установите команды:
+   /setcommands
+   Выберите: @baltset_bot
+   Вставьте:
+
+start - Начать работу с ботом
+help - Показать справку
+services - Список услуг электрика
+myorders - Мои заказы
+
+6. Установите описание:
+   /setdescription
+   Выберите: @baltset_bot
+   
+   🔌 Услуги электрика ³⁹ в Калининграде
+   
+   ⚡️ Быстрый заказ услуг
+   📱 Отслеживание заказов
+   💬 Связь с мастерами
+   🔐 Вход через Telegram
+
+✅ БОТ УЖЕ ЗАПУЩЕН И РАБОТАЕТ!
+Username: @baltset_bot
+ID: 8440709303
+
+Протестируйте:
+https://t.me/baltset_bot

@@ -1,0 +1,225 @@
+# Cursor Rules для проекта electric-service-automation-main (electro39.ru)
+
+## Контекст проекта
+
+Это веб-приложение для электромонтажных услуг в Калининграде. Клиенты выбирают услуги, оформляют заказы через 2-слайдную форму, администраторы управляют каталогом услуг и заказами.
+
+## Технологический стек
+
+### Frontend
+- **React 18** с TypeScript
+- **Vite** - сборщик
+- **React Router DOM** - роутинг
+- **Tailwind CSS** - стилизация
+- **shadcn/ui** (Radix UI) - UI компоненты
+- **React Hook Form + Zod** - формы и валидация
+- **Supabase JS Client** - работа с базой данных
+- **@tanstack/react-query** - состояние и кеширование
+
+### Backend
+- **Python FastAPI** - API для Telegram аутентификации (`backend/telegram-auth/index.py`)
+- **Supabase** - база данных (PostgreSQL) и аутентификация
+- **Telegram Bot API** - авторизация через WebApp
+
+### База данных (Supabase)
+- **PostgreSQL** с Row Level Security (RLS)
+- Таблицы: `users`, `orders`, `service_containers`, `service_options`, `service_subcategories`
+
+## Структура проекта
+
+```
+electric-service-automation-main/
+├── src/
+│   ├── pages/
+│   │   ├── Products.tsx          # Каталог услуг с админ-режимом
+│   │   ├── Checkout.tsx          # Оформление заказа (2 слайда)
+│   │   ├── Cart.tsx              # Корзина
+│   │   └── Home.tsx              # Главная страница
+│   ├── components/
+│   │   ├── products/             # Компоненты каталога
+│   │   │   ├── ServiceContainerCard.tsx
+│   │   │   ├── AddSubcategoryModal.tsx
+│   │   │   └── types.ts
+│   │   ├── checkout/             # Компоненты оформления
+│   │   │   ├── CheckoutContactForm.tsx    # Slide 1: имя, телефон
+│   │   │   ├── CheckoutDateTimeForm.tsx   # Slide 2: дата, время
+│   │   │   ├── CheckoutCommentsForm.tsx   # Slide 2: комментарии
+│   │   │   └── CheckoutInfoCards.tsx      # Информационные карточки
+│   │   └── auth/
+│   │       ├── TelegramPhoneAuthButton.tsx # Telegram авторизация
+│   │       └── LoginModal.tsx
+│   ├── lib/
+│   │   └── catalogApi.ts         # API для работы с Supabase каталогом
+│   └── types/
+│       └── electrical.ts         # TypeScript типы
+├── backend/
+│   └── telegram-auth/
+│       └── index.py              # FastAPI endpoint для Telegram auth
+└── supabase_setup_final.sql      # SQL скрипт настройки БД
+```
+
+## Ключевые функции
+
+### 1. Telegram аутентификация
+- Компонент: `src/components/auth/TelegramPhoneAuthButton.tsx`
+- Использует `window.Telegram.WebApp.sendData()` для отправки номера телефона
+- Backend (`backend/telegram-auth/index.py`) валидирует `initData` через Telegram Bot API
+- Автоматическая регистрация/логин в Supabase `users` таблице
+
+### 2. Админ-режим каталога (`/products`)
+- Кнопка "Редактировать каталог" для админов
+- Изменения отслеживаются через `hasUnsavedChanges` state
+- Кнопка меняется на "Сохранить изменения" при наличии изменений
+- Сохранение в Supabase через `catalogAPI.saveContainers()` - **глобально для всех пользователей**
+- Подкатегории создаются через `AddSubcategoryModal`
+- Отображаются в `ServiceContainerCard` как группировка опций
+
+### 3. Оформление заказа (2 слайда)
+- **Slide 1:** Имя, телефон, стоимость работ (CheckoutContactForm + CheckoutInfoCards)
+- **Slide 2:** Адрес, дата/время, комментарии (CheckoutDateTimeForm + CheckoutCommentsForm)
+- Валидация Slide 1 перед переходом на Slide 2
+- Свайп влево = назад
+- Дата: минимум неделя вперёд, синхронизация с графиком мастеров (пока статическая)
+- Время: 9:00-20:00, слоты по 1 часу
+
+### 4. Supabase интеграция
+- **Каталог:** `service_containers`, `service_options`, `service_subcategories`
+- **Заказы:** `orders` с RLS политиками
+- **Пользователи:** `users` с ролями (client, executor, admin, electrician)
+- Используется `@supabase/supabase-js` для клиентского доступа
+- Service Role Key используется только в админских операциях через `catalogApi.getAdminClient()`
+
+## Правила кодирования
+
+### TypeScript
+- Используйте строгую типизацию
+- Типы определены в `src/components/products/types.ts` и `src/types/electrical.ts`
+- Избегайте `any`, используйте `unknown` если тип неизвестен
+
+### React
+- Функциональные компоненты с хуками
+- Используйте `useState`, `useEffect`, `useCallback`, `useMemo` где нужно
+- Формы: React Hook Form + Zod валидация
+- Состояние: React Query для серверного состояния, локальный state для UI
+
+### Стили
+- Tailwind CSS utility classes
+- Компоненты shadcn/ui находятся в `src/components/ui/`
+- Используйте `cn()` (clsx + tailwind-merge) для условных классов
+
+### Supabase
+- Чтение данных: `supabase` client (anon key)
+- Запись/удаление (админ): `catalogApi.getAdminClient()` (service role key)
+- Всегда проверяйте `error` после операций
+- Используйте RLS политики для безопасности
+
+### Обработка ошибок
+- Логируйте ошибки в консоль для отладки
+- Показывайте пользователю понятные сообщения через toast (sonner)
+- Проверяйте наличие данных перед использованием
+
+## Важные паттерны
+
+### Админ-редактирование каталога
+```typescript
+// Отслеживание изменений
+const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+
+// Сохранение в Supabase
+await catalogAPI.saveContainers(containers);
+setHasUnsavedChanges(false);
+```
+
+### Валидация форм
+```typescript
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+
+const schema = z.object({
+  name: z.string().min(1, 'Обязательное поле'),
+  phone: z.string().regex(/^\+7\d{10}$/, 'Неверный формат'),
+});
+
+const form = useForm({
+  resolver: zodResolver(schema),
+});
+```
+
+### Работа с Supabase
+```typescript
+import { catalogAPI } from '@/lib/catalogApi';
+
+// Чтение (для всех)
+const containers = await catalogAPI.getContainers();
+
+// Запись (только админ)
+await catalogAPI.saveContainers(updatedContainers);
+```
+
+## Ограничения и особенности
+
+1. **ENUM в PostgreSQL:** При добавлении значений ENUM в Supabase, каждое значение должно добавляться в отдельной транзакции (отдельный `DO $$` блок)
+
+2. **RLS политики:** Все таблицы защищены Row Level Security. Админские операции требуют Service Role Key
+
+3. **Telegram WebApp:** Работает только внутри Telegram приложения. Проверяйте наличие `window.Telegram` перед использованием
+
+4. **Деплой:** Используется `./quick-deploy.sh` для автоматического деплоя на `electro39.ru`
+
+## Конфигурация
+
+### Переменные окружения (.env)
+```env
+VITE_SUPABASE_URL=https://uidcfmtlgdrtvylrttih.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+VITE_SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+### Supabase
+- URL: `https://uidcfmtlgdrtvylrttih.supabase.co`
+- Dashboard: https://supabase.com/dashboard/project/uidcfmtlgdrtvylrttih
+
+### Сервер
+- SSH: `root@176.98.178.109`
+- Деплой: `/var/www/electro39_ru_usr/data/www/electro39.ru/public_html`
+
+## Частые задачи
+
+### Добавить новую услугу в каталог
+1. Админ заходит на `/products`
+2. Нажимает "Редактировать каталог"
+3. Добавляет услугу через форму
+4. Нажимает "Сохранить изменения"
+5. Изменения сохраняются в Supabase через `catalogAPI.saveContainers()`
+
+### Создать подкатегорию
+1. В режиме редактирования каталога
+2. Открыть контейнер для редактирования
+3. Нажать "Добавить подкатегорию"
+4. Заполнить форму в `AddSubcategoryModal`
+5. Сохранить
+
+### Отладить проблему с Supabase
+1. Проверить консоль браузера (F12)
+2. Проверить наличие таблиц в Supabase Dashboard → Table Editor
+3. Проверить RLS политики в Supabase Dashboard → Authentication → Policies
+4. Убедиться что SQL скрипт `supabase_setup_final.sql` выполнен
+
+## Стиль кода
+
+- Используйте функциональные компоненты
+- Именование: camelCase для переменных, PascalCase для компонентов
+- Комментарии на русском языке для бизнес-логики
+- Экспортируйте типы отдельно от компонентов где возможно
+
+## Тестирование
+
+- Проверяйте код в браузере перед коммитом
+- Используйте React DevTools для отладки состояния
+- Проверяйте Network tab для Supabase запросов
+- Тестируйте админ-функции с правами администратора
+
+---
+
+**Важно:** При работе с Supabase SQL скриптами, помните что добавление значений ENUM требует отдельных транзакций. Каждое `ALTER TYPE ... ADD VALUE` должно быть в отдельном `DO $$` блоке.
+

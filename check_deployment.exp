@@ -1,0 +1,43 @@
+#!/usr/bin/expect -f
+
+set timeout 30
+set password "4Tnndd4d7"
+set user "ci87380"
+set host "vh412.timeweb.ru"
+
+spawn ssh ${user}@${host}
+
+expect {
+    "password:" {
+        send "${password}\r"
+    }
+}
+
+expect "$ "
+
+# Check current directory structure
+send "ls -la /home/c/ci87380/baltset.ru/public_html/\r"
+expect "$ "
+
+# Check app directory
+send "ls -la /home/c/ci87380/baltset.ru/public_html/app/\r"
+expect "$ "
+
+# Check .htaccess
+send "cat /home/c/ci87380/baltset.ru/public_html/app/.htaccess\r"
+expect "$ "
+
+# Fix permissions on app directory
+send "chmod 755 /home/c/ci87380/baltset.ru/public_html/app\r"
+expect "$ "
+
+# Fix permissions on all files
+send "cd /home/c/ci87380/baltset.ru/public_html/app && chmod 644 .htaccess index.html\r"
+expect "$ "
+
+# Verify index.html exists
+send "ls -lh index.html\r"
+expect "$ "
+
+send "exit\r"
+expect eof

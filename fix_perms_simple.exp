@@ -1,0 +1,11 @@
+#!/usr/bin/expect -f
+
+set timeout 30
+set password "4Tnndd4d7"
+
+spawn ssh ci87380@vh412.timeweb.ru "cd /home/c/ci87380/baltset.ru/public_html/app && ls -la && chmod 755 . && find . -type f -exec chmod 644 {} \\; && find . -type d -exec chmod 755 {} \\; && echo 'Permissions fixed!'"
+
+expect "password:"
+send "${password}\r"
+
+expect eof

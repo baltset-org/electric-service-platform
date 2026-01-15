@@ -1,0 +1,5 @@
+# Netlify redirects для SPA и динамического robots.txt
+/*    /index.html   200
+
+# Динамический robots.txt
+/robots.txt  /.netlify/functions/robots  200

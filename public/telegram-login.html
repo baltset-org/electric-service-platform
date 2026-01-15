@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход через Telegram</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--tg-theme-text-color, #000000);
+        }
+        
+        p {
+            font-size: 14px;
+            color: var(--tg-theme-hint-color, #999999);
+            margin-bottom: 30px;
+        }
+        
+        .role-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .role-card {
+            background: var(--tg-theme-button-color, #0088cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            text-align: left;
+        }
+        
+        .role-card:hover {
+            opacity: 0.8;
+        }
+        
+        .role-card.selected {
+            background: var(--tg-theme-button-color, #0088cc);
+            opacity: 1;
+            box-shadow: 0 4px 12px rgba(0, 136, 204, 0.3);
+        }
+        
+        .role-card.client {
+            background: #0088cc;
+        }
+        
+        .role-card.executor {
+            background: #10b981;
+        }
+        
+        .role-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .role-description {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .phone-button {
+            background: var(--tg-theme-button-color, #0088cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            border-radius: 12px;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: opacity 0.2s;
+        }
+        
+        .phone-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .phone-button:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+        
+        .status {
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--tg-theme-hint-color, #999999);
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">⚡</div>
+        <h1>БАЛТСЕТЬ</h1>
+        <p>Быстрый вход через Telegram</p>
+        
+        <div id="roleSelection" class="role-selector">
+            <button class="role-card client" onclick="selectRole('client')">
+                <div class="role-title">👤 Я клиент</div>
+                <div class="role-description">Заказать услуги электрика</div>
+            </button>
+            <button class="role-card executor" onclick="selectRole('executor')">
+                <div class="role-title">🔧 Я исполнитель</div>
+                <div class="role-description">Принимать заказы и зарабатывать</div>
+            </button>
+        </div>
+        
+        <div id="phoneStep" class="hidden">
+            <p id="roleText"></p>
+            <button class="phone-button" onclick="requestPhone()">
+                📱 Поделиться номером телефона
+            </button>
+            <button class="phone-button" onclick="goBack()" style="background: #6c757d; margin-top: 10px;">
+                ← Назад
+            </button>
+        </div>
+        
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        let selectedRole = null;
+        
+        // Инициализация
+        tg.ready();
+        tg.expand();
+        
+        // Устанавливаем цвета кнопок в соответствии с темой
+        tg.MainButton.color = tg.themeParams.button_color || '#0088cc';
+        tg.MainButton.textColor = tg.themeParams.button_text_color || '#ffffff';
+        
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('roleSelection').classList.add('hidden');
+            document.getElementById('phoneStep').classList.remove('hidden');
+            
+            const roleText = role === 'client' 
+                ? 'Вход как клиент' 
+                : 'Вход как исполнитель';
+            document.getElementById('roleText').textContent = roleText;
+            
+            updateStatus('Роль выбрана: ' + roleText);
+        }
+        
+        function goBack() {
+            selectedRole = null;
+            document.getElementById('roleSelection').classList.remove('hidden');
+            document.getElementById('phoneStep').classList.add('hidden');
+            updateStatus('');
+        }
+        
+        function requestPhone() {
+            if (!selectedRole) {
+                updateStatus('❌ Сначала выберите роль');
+                return;
+            }
+            
+            updateStatus('📱 Запрос номера телефона...');
+            
+            // Используем Telegram WebApp API для запроса телефона
+            tg.requestContact((success) => {
+                if (success) {
+                    updateStatus('✅ Номер получен, выполняется вход...');
+                    authenticate();
+                } else {
+                    updateStatus('❌ Отменено пользователем');
+                }
+            });
+        }
+        
+        function authenticate() {
+            const initData = tg.initData;
+            const userData = tg.initDataUnsafe;
+            
+            updateStatus('🔄 Аутентификация...');
+            
+            // Отправляем данные на сервер
+            const API_BASE = 'https://heallshoking-ai-service-platform-mvp-11-12-2025-2f94.twc1.net/api';
+            
+            fetch(`${API_BASE}/telegram-auth`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    initData: initData,
+                    role: selectedRole
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateStatus('✅ Успешно! Перенаправление...');
+                    
+                    // Сохраняем пользователя в localStorage
+                    const user = {
+                        id: data.user.uid,
+                        phone: userData.user?.phone_number || '',
+                        name: data.user.name,
+                        role: data.user.role === 'executor' ? 'electrician' : 'client',
+                        createdAt: new Date().toISOString(),
+                        avatar: data.user.photo_url
+                    };
+                    
+                    localStorage.setItem('user', JSON.stringify(user));
+                    
+                    // Перенаправляем на основной сайт
+                    setTimeout(() => {
+                        if (selectedRole === 'executor') {
+                            window.location.href = 'https://electro39.ru/orders';
+                        } else {
+                            window.location.href = 'https://electro39.ru/';
+                        }
+                    }, 1000);
+                } else {
+                    updateStatus('❌ Ошибка: ' + (data.error || 'Неизвестная ошибка'));
+                }
+            })
+            .catch(error => {
+                updateStatus('❌ Ошибка подключения: ' + error.message);
+            });
+        }
+        
+        function updateStatus(message) {
+            document.getElementById('status').textContent = message;
+        }
+        
+        // Обработка закрытия приложения
+        tg.onEvent('backButtonClicked', () => {
+            if (!document.getElementById('roleSelection').classList.contains('hidden')) {
+                tg.close();
+            } else {
+                goBack();
+            }
+        });
+        
+        // Показываем кнопку "Назад" при необходимости
+        if (selectedRole) {
+            tg.BackButton.show();
+        }
+    </script>
+</body>
+</html>

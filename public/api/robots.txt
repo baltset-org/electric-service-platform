@@ -1,0 +1,22 @@
+# Этот файл будет использоваться как fallback, если динамический не работает
+User-agent: *
+Allow: /
+
+# Блокируем служебные страницы
+Disallow: /seo-builder
+Disallow: /admin-panel
+Disallow: /admin
+Disallow: /executor-profile
+Disallow: /executor-profile-settings
+Disallow: /google-callback
+Disallow: /auth
+Disallow: /login
+Disallow: /role-select
+
+# Разрешаем индексирование всех SEO страниц
+Allow: /
+Allow: /*
+
+# Sitemap
+Sitemap: https://electro39.ru/sitemap.xml
+

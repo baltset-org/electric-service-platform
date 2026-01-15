@@ -1,2 +1,3 @@
-# electric-service-platform
-Основная платформа электроуслуг (electro39.ru)
+# electric-service-automation
+
+Initial repository setup for pr-poehali-dev/electric-service-automation
